@@ -1,0 +1,13 @@
+data_paths:
+  raw: data/raw/
+  processed: data/processed/
+  outputs: data/outputs/
+
+simulation:
+  fuel_weight: 0.6
+  time_weight: 0.3
+  safety_weight: 0.1
+
+logging:
+  level: INFO
+  format: "%(asctime)s - %(levelname)s - %(message)s"

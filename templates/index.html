@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Optimal Ship Routing Simulation</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Google Maps API -->
+    <script src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key }}&libraries=geometry,drawing"></script>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 sidebar">
+                <div class="sidebar-header">
+                    <h3>Optimal Ship Routing</h3>
+                    <p>Real-time simulation dashboard</p>
+                </div>
+                
+                <div class="sidebar-content">
+                    <form id="routeForm">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h5>Route Parameters</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="startPoint" class="form-label">Start Point</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="startLat" placeholder="Latitude" step="0.0001" required>
+                                        <input type="number" class="form-control" id="startLon" placeholder="Longitude" step="0.0001" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="endPoint" class="form-label">End Point</label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" id="endLat" placeholder="Latitude" step="0.0001" required>
+                                        <input type="number" class="form-control" id="endLon" placeholder="Longitude" step="0.0001" required>
+                                    </div>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="departureTime" class="form-label">Departure Time</label>
+                                    <input type="datetime-local" class="form-control" id="departureTime" required>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h5>Ship Parameters</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3">
+                                    <label for="shipType" class="form-label">Ship Type</label>
+                                    <select class="form-select" id="shipType">
+                                        <option value="cargo">Cargo Ship</option>
+                                        <option value="tanker">Tanker</option>
+                                        <option value="container">Container Ship</option>
+                                        <option value="passenger">Passenger Ship</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="maxSpeed" class="form-label">Max Speed (knots)</label>
+                                    <input type="number" class="form-control" id="maxSpeed" min="1" max="50" value="20">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="fuelCapacity" class="form-label">Fuel Capacity (tons)</label>
+                                    <input type="number" class="form-control" id="fuelCapacity" min="100" max="5000" value="2000">
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <label for="fuelConsumptionRate" class="form-label">Fuel Consumption Rate (tons/100nm)</label>
+                                    <input type="number" class="form-control" id="fuelConsumptionRate" min="1" max="50" value="8">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary" id="calculateRouteBtn">Calculate Routes</button>
+                        </div>
+                    </form>
+                    
+                    <div class="card mt-3" id="routeComparisonCard" style="display: none;">
+                        <div class="card-header">
+                            <h5>Route Comparison</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="routeComparison"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="col-md-9 main-content">
+                <div class="map-container">
+                    <div id="map"></div>
+                </div>
+                
+                <div class="simulation-controls" style="display: none;">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5>Simulation Controls</h5>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="btn-group">
+                                    <button class="btn btn-primary" id="startSimulationBtn">
+                                        <i class="fas fa-play"></i> Start
+                                    </button>
+                                    <button class="btn btn-secondary" id="pauseSimulationBtn" disabled>
+                                        <i class="fas fa-pause"></i> Pause
+                                    </button>
+                                    <button class="btn btn-danger" id="stopSimulationBtn" disabled>
+                                        <i class="fas fa-stop"></i> Stop
+                                    </button>
+                                </div>
+                                
+                                <div class="simulation-speed">
+                                    <label for="simulationSpeed" class="form-label">Simulation Speed</label>
+                                    <select class="form-select" id="simulationSpeed">
+                                        <option value="1">1x</option>
+                                        <option value="5">5x</option>
+                                        <option value="10" selected>10x</option>
+                                        <option value="50">50x</option>
+                                        <option value="100">100x</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="progress mt-3">
+                                <div class="progress-bar" role="progressbar" id="simulationProgress" style="width: 0%"></div>
+                            </div>
+                            
+                            <div class="simulation-info mt-3">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="info-box">
+                                            <span class="info-label">Distance</span>
+                                            <span class="info-value" id="currentDistance">0.0 nm</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="info-box">
+                                            <span class="info-label">Time</span>
+                                            <span class="info-value" id="currentTime">0h 0m</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="info-box">
+                                            <span class="info-label">Fuel Used</span>
+                                            <span class="info-value" id="currentFuel">0.0 tons</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="info-box">
+                                            <span class="info-label">ETA</span>
+                                            <span class="info-value" id="eta">--:--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/simulation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html> 

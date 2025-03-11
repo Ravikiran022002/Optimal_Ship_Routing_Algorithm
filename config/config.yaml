@@ -1,0 +1,109 @@
+# Optimal Ship Routing System Configuration
+
+# Logging configuration
+logging:
+  level: INFO
+  format: '%(asctime)s - %(levelname)s - %(message)s'
+  file: logs/optimal_ship_routing.log
+
+# Ship configuration
+ship:
+  # Physical characteristics
+  length: 200.0  # meters
+  beam: 32.0    # meters
+  draft: 12.0   # meters
+  displacement: 50000.0  # tonnes
+  
+  # Performance characteristics
+  max_speed: 20.0  # knots
+  service_speed: 15.0  # knots
+  min_speed: 5.0  # knots
+  
+  # Engine characteristics
+  max_power: 20000.0  # kW
+  specific_fuel_consumption: 190.0  # g/kWh
+  
+  # Safety parameters
+  max_wave_height: 5.0  # meters
+  max_wind_speed: 40.0  # knots
+
+# Environment configuration
+environment:
+  data_path: data/raw/incois_data.csv
+  raw_data_path: data/raw/incois_data.csv
+  
+  # Data update frequency
+  update_interval: 6  # hours
+  
+  # Spatial resolution
+  grid_resolution: 0.1  # degrees
+  
+  # Safety thresholds
+  safety_thresholds:
+    max_wave_height: 5.0  # meters
+    max_wind_speed: 40.0  # knots
+    max_current_speed: 5.0  # knots
+
+# Routing configuration
+routing:
+  # Algorithm selection
+  algorithm: a_star  # Options: a_star, genetic
+  
+  # Grid parameters
+  grid_resolution: 0.1  # degrees
+  
+  # Optimization weights
+  weights:
+    fuel_efficiency: 0.4
+    safety: 0.4
+    time: 0.2
+  
+  # Genetic algorithm parameters (if used)
+  population_size: 100
+  mutation_rate: 0.1
+  max_iterations: 100
+  
+  # Route constraints
+  max_duration: 240  # hours (10 days)
+  max_leg_distance: 500  # nautical miles
+  fuel_safety_margin: 0.2  # 20% extra fuel reserve
+
+# Simulation parameters
+simulation:
+  time_step: 1.0  # hours
+  safety_margin: 0.2  # 20% margin for fuel calculations
+  
+  # Validation thresholds
+  thresholds:
+    max_fuel_per_hour: 5.0  # tonnes per hour
+    min_speed: 5.0  # knots
+    max_time: 240.0  # hours
+
+# Visualization settings
+visualization:
+  # Map settings
+  map:
+    zoom_start: 6
+    tile_layer: cartodbpositron
+    
+  # Route display
+  route:
+    color: blue
+    weight: 3
+    opacity: 0.8
+    
+  # Environmental conditions display
+    show_conditions: true
+    conditions_grid_size: 20
+    
+  # Metrics plots
+  metrics:
+    figure_size: [10, 6]
+    dpi: 300
+    
+# Data paths
+paths:
+  raw_data: data/raw
+  processed_data: data/processed
+  output_data: output
+  logs: logs

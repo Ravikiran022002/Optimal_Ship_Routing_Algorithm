@@ -1,0 +1,152 @@
+/* Main Layout */
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.container-fluid, .row {
+    height: 100%;
+}
+
+/* Sidebar */
+.sidebar {
+    background-color: #f8f9fa;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+}
+
+.sidebar-header {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 20px;
+}
+
+.sidebar-header h3 {
+    margin-bottom: 5px;
+    color: #0d6efd;
+}
+
+.sidebar-content {
+    padding-bottom: 20px;
+}
+
+/* Main Content */
+.main-content {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+}
+
+.map-container {
+    flex-grow: 1;
+    position: relative;
+}
+
+#map {
+    height: 100%;
+    width: 100%;
+}
+
+/* Simulation Controls */
+.simulation-controls {
+    padding: 15px;
+    background-color: #f8f9fa;
+    border-top: 1px solid #dee2e6;
+}
+
+.simulation-info {
+    margin-top: 15px;
+}
+
+.info-box {
+    background-color: #f8f9fa;
+    border-radius: 5px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.info-label {
+    display: block;
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.info-value {
+    display: block;
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #212529;
+}
+
+/* Route Comparison */
+.route-option {
+    margin-bottom: 10px;
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+
+.route-option.selected {
+    border: 2px solid #0d6efd;
+    background-color: rgba(13, 110, 253, 0.1);
+}
+
+.route-option-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+}
+
+.route-option-name {
+    font-weight: bold;
+}
+
+.route-option-metrics {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.route-metric {
+    flex: 1 0 50%;
+    font-size: 0.85rem;
+    margin-bottom: 3px;
+}
+
+.route-metric-label {
+    color: #6c757d;
+}
+
+.route-metric-value {
+    font-weight: 500;
+}
+
+/* Ship Marker */
+.ship-marker {
+    width: 24px;
+    height: 24px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .sidebar, .main-content {
+        height: auto;
+    }
+    
+    .map-container {
+        height: 60vh;
+    }
+    
+    .simulation-info .col-md-3 {
+        margin-bottom: 10px;
+    }
+} 

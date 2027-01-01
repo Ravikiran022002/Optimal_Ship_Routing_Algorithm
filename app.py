@@ -35,7 +35,7 @@ app = Flask(__name__)
 CORS(app)
 
 # Google Maps API Key
-GOOGLE_MAPS_API_KEY = "AIzaSyBu9NyA_YzMuloPiJahAGLx5Y7Gs0KAsE4"
+GOOGLE_MAPS_API_KEY = ""
 
 # Load configuration
 with open('config/config.yaml', 'r') as f:
